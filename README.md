@@ -80,7 +80,7 @@ Run from the repository root. Do not start a second warehouse with the same cont
 
 Set your own database password and RapidAPI key in `warehouse/.env`. Never commit this file. Keep the environment variable names unchanged.
 
-Place the exact source files in `data/raw/` as described in the dataset README. If the authorized matrix is included in `data/derived/`, copy it as follows; otherwise obtain it from the team.
+Place the exact source files in `data/raw/` as described in the dataset README. Copy the precomputed similarity matrix from `data/derived/` using the following commands:
 
 ```powershell
 New-Item -ItemType Directory -Force data/raw/similarity
