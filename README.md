@@ -220,7 +220,6 @@ The demonstration covers only ten representative occupations. Title mapping uses
 - Joudy Suleiman: dimensional modeling and PostgreSQL warehouse initialization.
 - Rania Chaari: SQL integration, ingestion integration, dbt transformations and tests, Airflow integration, analytical queries and Streamlit integration.
 
-Confirm these descriptions and contribution percentages with the team before final submission. Generative AI assistance was used during implementation and documentation; include the actual conversation links and disclosure in the final report.
 
 ## References
 
