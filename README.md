@@ -46,7 +46,7 @@ Bronze stores parsed source records and raw JSON advertisements. Silver cleans a
 | LinkedIn via RapidAPI | Job advertisements | 77 unique advertisements in the demonstration snapshot |
 | Team-derived Word2Vec matrix | Semantic coefficients | 11,025 trait/work-style pairs |
 
-See [data/README.md](data/README.md) for input files and attribution. Raw source datasets and credentials are excluded from Git. Obtain the exact team similarity matrix separately if redistribution has not been authorized.
+See [data/README.md](data/README.md) for input files and attribution. Raw source datasets and credentials are excluded from Git. The precomputed similarity matrix is available in `data/derived/trait_scores_df.csv`.
 
 ## Repository structure
 
