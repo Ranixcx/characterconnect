@@ -208,7 +208,7 @@ docker exec character_job_postgres psql -v ON_ERROR_STOP=1 -P pager=off -U de_us
 
 The queries cover top occupations per character, top characters per occupation, recommendation distribution, negative trait contributions, fictional universes, example user similarity, aggregate fit statistics and real advertisements. The example user similarity query uses original-scale profiles; the Streamlit interface uses centered profiles.
 
-Results are stored in `docs/results/`. Screenshots should be saved in `docs/screenshots/`.
+Analytical query outputs and the final execution log of all 93 successful dbt tests are stored in `docs/results/`.
 
 ## Limitations
 
