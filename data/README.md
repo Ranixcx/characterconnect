@@ -50,7 +50,7 @@ data/raw/
 
    Expected matrix: 11,025 rows, representing 525 personality scales and 21 O\*NET work styles.
 
-   The project-specific matrix is available in `data/derived/trait_scores_df.csv`. Copy it to `data/raw/similarity/trait_scores_df.csv` before running the pipeline.
+   The project-specific matrix is available in `data/derived/trait_scores_df.csv`. Copy it to `data/raw/similarity/trait_scores_df.csv` before running the pipeline. 
 
 ## Data preparation
 
