@@ -1,0 +1,395 @@
+-- Q1: Best occupations for Prince Hamlet
+
+SELECT
+    character_name,
+    occupation_title,
+    posting_title,
+    company,
+    ROUND(compatibility_score, 6) AS compatibility
+
+FROM production.v_latest_matches
+
+WHERE character_code = 'HML/1'
+
+ORDER BY compatibility_score DESC
+
+LIMIT 10;
+ character_name |                occupation_title                 |                                posting_title                                |       company        | compatibility 
+----------------+-------------------------------------------------+-----------------------------------------------------------------------------+----------------------+---------------
+ Prince Hamlet  | Data Entry Keyers                               | Financial Data Entry Clerk                                                  | Ridgeford Operations |     -0.004821
+ Prince Hamlet  | Industrial Truck and Tractor Operators          | Mid-Shift Stand-Up Forklift Operator                                        | Labatt Food Service  |     -0.007312
+ Prince Hamlet  | Heavy and Tractor-Trailer Truck Drivers         | Heavy Truck Driver                                                          | AreOnePath           |     -0.010258
+ Prince Hamlet  | Software Quality Assurance Analysts and Testers | Senior QA Engineer                                                          | TalentHop            |     -0.010936
+ Prince Hamlet  | Data Warehousing Specialists                    | Data Engineer                                                               | Remote Hunter        |     -0.011162
+ Prince Hamlet  | Database Administrators                         | Databricks AWS Database Administrator                                       | Remote Hunter        |     -0.011315
+ Prince Hamlet  | Clinical Data Managers                          | Senior Clinical Data Manager                                                | BioSpace             |     -0.011382
+ Prince Hamlet  | Data Scientists                                 | Staff Data Scientist (growth-stage startup)                                 | Remote Hunter        |     -0.011455
+ Prince Hamlet  | Database Architects                             | F2F Oracle Database Architect|| Farmington Hills, MI OR Okemos, MI (Hybrid) | Verito Solutions     |     -0.011459
+ Prince Hamlet  | Software Developers                             | Senior Software Engineer at G-G Data Consultancy                            | MeeBoss              |     -0.011559
+(10 rows)
+
+
+-- Q2: Best characters for Data Scientists
+
+SELECT
+    character_name,
+    movie_title,
+    occupation_title,
+    ROUND(compatibility_score, 6) AS compatibility
+
+FROM production.v_latest_matches
+
+WHERE onet_code = '15-2051.00'
+
+ORDER BY compatibility_score DESC
+
+LIMIT 10;
+   character_name   |             movie_title             | occupation_title | compatibility 
+--------------------+-------------------------------------+------------------+---------------
+ Sam Obisanya       | Ted Lasso                           | Data Scientists  |      0.018439
+ Anna Bates         | Downton Abbey                       | Data Scientists  |      0.018250
+ Richard D. Winters | Band of Brothers                    | Data Scientists  |      0.017053
+ Francis Mulcahy    | M*A*S*H                             | Data Scientists  |      0.016716
+ Princess Celestia  | My Little Pony: Friendship Is Magic | Data Scientists  |      0.016268
+ Janet Fraiser      | Stargate SG-1                       | Data Scientists  |      0.016260
+ Black Panther      | Marvel Cinematic Universe           | Data Scientists  |      0.016251
+ Marmee March       | Little Women                        | Data Scientists  |      0.016221
+ Optimus Prime      | Transformers                        | Data Scientists  |      0.016172
+ Barbara Howard     | Abbott Elementary                   | Data Scientists  |      0.016151
+(10 rows)
+
+
+-- Q3: Occupations most frequently ranked first
+
+WITH ranked_matches AS (
+
+    SELECT
+        character_key,
+        onet_code,
+        occupation_title,
+        compatibility_score,
+
+        ROW_NUMBER() OVER (
+
+            PARTITION BY character_key
+
+            ORDER BY
+                compatibility_score DESC,
+                onet_code
+
+        ) AS occupation_rank
+
+    FROM production.v_latest_matches
+
+)
+
+SELECT
+    occupation_title,
+
+    COUNT(*) AS number_of_characters,
+
+    ROUND(
+        100.0 * COUNT(*) /
+        SUM(COUNT(*)) OVER (),
+        2
+    ) AS percentage
+
+FROM ranked_matches
+
+WHERE occupation_rank = 1
+
+GROUP BY occupation_title
+
+ORDER BY number_of_characters DESC;
+                occupation_title                 | number_of_characters | percentage 
+-------------------------------------------------+----------------------+------------
+ Data Entry Keyers                               |                  956 |      44.99
+ Software Developers                             |                  548 |      25.79
+ Clinical Data Managers                          |                  303 |      14.26
+ Heavy and Tractor-Trailer Truck Drivers         |                  104 |       4.89
+ Data Scientists                                 |                   82 |       3.86
+ Database Architects                             |                   41 |       1.93
+ Database Administrators                         |                   39 |       1.84
+ Software Quality Assurance Analysts and Testers |                   23 |       1.08
+ Industrial Truck and Tractor Operators          |                   21 |       0.99
+ Data Warehousing Specialists                    |                    8 |       0.38
+(10 rows)
+
+
+-- Q4: Negative contributions for Hamlet
+-- and the Data Scientist occupation
+
+SELECT
+    c.name AS character_name,
+    o.title AS occupation_title,
+    t.name AS work_style,
+    t.category,
+
+    ROUND(f.character_score, 6)
+        AS character_score,
+
+    ROUND(f.job_score, 6)
+        AS job_score,
+
+    ROUND(f.match_score, 6)
+        AS negative_contribution
+
+FROM production.fact_character_job_match f
+
+JOIN production.dim_character c
+    ON f.character_key = c.character_key
+
+JOIN production.dim_occupation o
+    ON f.occupation_key = o.occupation_key
+
+JOIN production.dim_trait t
+    ON f.trait_key = t.trait_key
+
+JOIN production.dim_date d
+    ON f.date_key = d.date_key
+
+WHERE c.source_code = 'HML/1'
+
+    AND o.onet_code = '15-2051.00'
+
+    AND f.match_score < 0
+
+    AND d.full_date = (
+
+        SELECT MAX(snapshot_date)
+        FROM production.v_latest_matches
+
+    )
+
+ORDER BY f.match_score ASC;
+ character_name | occupation_title |       work_style        |            category             | character_score | job_score | negative_contribution 
+----------------+------------------+-------------------------+---------------------------------+-----------------+-----------+-----------------------
+ Prince Hamlet  | Data Scientists  | Achievement Orientation | Proactive and Growth Oriented   |       -0.014361 |  2.140000 |             -0.001033
+ Prince Hamlet  | Data Scientists  | Dependability           | Conscientious and Rule Oriented |       -0.012692 |  2.360000 |             -0.001007
+ Prince Hamlet  | Data Scientists  | Innovation              | Proactive and Growth Oriented   |       -0.012149 |  2.420000 |             -0.000988
+ Prince Hamlet  | Data Scientists  | Attention to Detail     | Conscientious and Rule Oriented |       -0.009414 |  2.990000 |             -0.000946
+ Prince Hamlet  | Data Scientists  | Integrity               | Conscientious and Rule Oriented |       -0.013177 |  2.100000 |             -0.000930
+ Prince Hamlet  | Data Scientists  | Perseverance            | Proactive and Growth Oriented   |       -0.013511 |  1.830000 |             -0.000831
+ Prince Hamlet  | Data Scientists  | Adaptability            | Proactive and Growth Oriented   |       -0.013151 |  1.860000 |             -0.000822
+ Prince Hamlet  | Data Scientists  | Tolerance for Ambiguity | Proactive and Growth Oriented   |       -0.011577 |  1.970000 |             -0.000767
+ Prince Hamlet  | Data Scientists  | Initiative              | Proactive and Growth Oriented   |       -0.013976 |  1.530000 |             -0.000719
+ Prince Hamlet  | Data Scientists  | Intellectual Curiosity  | Proactive and Growth Oriented   |       -0.007037 |  3.000000 |             -0.000710
+ Prince Hamlet  | Data Scientists  | Self-Confidence         | Proactive and Growth Oriented   |       -0.013661 |  1.440000 |             -0.000661
+ Prince Hamlet  | Data Scientists  | Stress Tolerance        | Emotionally Resilient           |       -0.010335 |  1.140000 |             -0.000396
+ Prince Hamlet  | Data Scientists  | Cooperation             | Interpersonally Oriented        |       -0.014315 |  0.710000 |             -0.000342
+ Prince Hamlet  | Data Scientists  | Self-Control            | Emotionally Resilient           |       -0.010877 |  0.750000 |             -0.000274
+ Prince Hamlet  | Data Scientists  | Humility                | Interpersonally Oriented        |       -0.011900 |  0.580000 |             -0.000232
+ Prince Hamlet  | Data Scientists  | Cautiousness            | Conscientious and Rule Oriented |       -0.004019 |  1.380000 |             -0.000186
+ Prince Hamlet  | Data Scientists  | Leadership Orientation  | Proactive and Growth Oriented   |       -0.014871 |  0.360000 |             -0.000180
+ Prince Hamlet  | Data Scientists  | Optimism                | Interpersonally Oriented        |       -0.011414 |  0.430000 |             -0.000165
+ Prince Hamlet  | Data Scientists  | Social Orientation      | Interpersonally Oriented        |       -0.012196 |  0.310000 |             -0.000127
+ Prince Hamlet  | Data Scientists  | Sincerity               | Interpersonally Oriented        |       -0.010487 |  0.320000 |             -0.000113
+ Prince Hamlet  | Data Scientists  | Empathy                 | Interpersonally Oriented        |       -0.005985 |  0.130000 |             -0.000026
+(21 rows)
+
+
+-- Q5: Best fictional universes for Data Scientists
+
+SELECT
+    movie_title,
+
+    COUNT(DISTINCT character_key)
+        AS number_of_characters,
+
+    ROUND(AVG(compatibility_score), 6)
+        AS average_compatibility,
+
+    ROUND(MAX(compatibility_score), 6)
+        AS best_compatibility
+
+FROM production.v_latest_matches
+
+WHERE onet_code = '15-2051.00'
+
+    AND movie_title IS NOT NULL
+
+GROUP BY movie_title
+
+HAVING COUNT(DISTINCT character_key) >= 3
+
+ORDER BY AVG(compatibility_score) DESC
+
+LIMIT 10;
+          movie_title           | number_of_characters | average_compatibility | best_compatibility 
+--------------------------------+----------------------+-----------------------+--------------------
+ Stargate SG-1                  |                    6 |              0.011669 |           0.016260
+ Virgin River                   |                    3 |              0.011575 |           0.014188
+ Blue Bloods                    |                    6 |              0.009420 |           0.014778
+ Star Trek: The Next Generation |                   10 |              0.008981 |           0.015490
+ Criminal Minds                 |                    6 |              0.008818 |           0.014372
+ The West Wing                  |                   10 |              0.007912 |           0.014920
+ One Punch Man                  |                    3 |              0.007689 |           0.009795
+ Singin' in the Rain            |                    3 |              0.007577 |           0.012640
+ Outlander                      |                    3 |              0.007425 |           0.010019
+ Law & Order: SVU               |                    6 |              0.007283 |           0.015748
+(10 rows)
+
+
+-- Q6: Closest character to an example user profile
+
+WITH user_profile AS (
+
+    SELECT *
+
+    FROM (
+
+        VALUES
+            ('Innovation', 0.06),
+            ('Empathy', 0.03),
+            ('Leadership Orientation', 0.05),
+            ('Attention to Detail', 0.04),
+            ('Stress Tolerance', 0.05)
+
+    ) AS profile(trait_name, user_score)
+
+)
+
+SELECT
+    c.name AS character_name,
+    c.movie_title,
+
+    ROUND(
+
+        SQRT(
+
+            AVG(
+
+                POWER(
+                    w.character_score
+                    - u.user_score,
+                    2
+                )
+
+            )
+
+        )::numeric,
+
+        6
+
+    ) AS personality_distance
+
+FROM silver.int_character_work_styles w
+
+JOIN user_profile u
+    ON w.trait_name = u.trait_name
+
+JOIN production.dim_character c
+    ON w.character_code = c.source_code
+
+GROUP BY
+    c.character_key,
+    c.name,
+    c.movie_title
+
+HAVING COUNT(*) = (
+
+    SELECT COUNT(*)
+    FROM user_profile
+
+)
+
+ORDER BY personality_distance ASC
+
+LIMIT 10;
+   character_name   |        movie_title        | personality_distance 
+--------------------+---------------------------+----------------------
+ Robin Hood         | Robin Hood                |             0.027746
+ Miriam Maisel      | The Marvelous Mrs. Maisel |             0.028506
+ Westley            | The Princess Bride        |             0.028605
+ Abby Sciuto        | NCIS                      |             0.028614
+ Lady Sybil Crawley | Downton Abbey             |             0.028780
+ George Weasley     | Harry Potter              |             0.028866
+ Naruto Uzumaki     | Naruto                    |             0.028944
+ Maeve Millay       | Westworld                 |             0.029001
+ Patrick Jane       | The Mentalist             |             0.029010
+ Jo March           | Little Women              |             0.029011
+(10 rows)
+
+
+-- Q7: Summary of best occupation matches
+
+WITH ranked_matches AS (
+
+    SELECT
+        character_key,
+        onet_code,
+        compatibility_score,
+
+        ROW_NUMBER() OVER (
+
+            PARTITION BY character_key
+
+            ORDER BY
+                compatibility_score DESC,
+                onet_code
+
+        ) AS occupation_rank
+
+    FROM production.v_latest_matches
+
+)
+
+SELECT
+    COUNT(*) AS total_characters,
+
+    ROUND(AVG(compatibility_score), 6)
+        AS average_best_compatibility,
+
+    ROUND(MIN(compatibility_score), 6)
+        AS lowest_best_compatibility,
+
+    ROUND(MAX(compatibility_score), 6)
+        AS highest_best_compatibility,
+
+    COUNT(DISTINCT onet_code)
+        AS distinct_top_occupations
+
+FROM ranked_matches
+
+WHERE occupation_rank = 1;
+ total_characters | average_best_compatibility | lowest_best_compatibility | highest_best_compatibility | distinct_top_occupations 
+------------------+----------------------------+---------------------------+----------------------------+--------------------------
+             2125 |                   0.001846 |                 -0.011108 |                   0.018633 |                       10
+(1 row)
+
+
+-- Q8: Best real job advertisements for Hamlet
+
+SELECT
+    character_name,
+    occupation_title,
+    posting_title,
+    company,
+    city,
+    salary,
+    salary_currency,
+
+    ROUND(compatibility_score, 6)
+        AS compatibility
+
+FROM production.v_latest_matches
+
+WHERE character_code = 'HML/1'
+
+ORDER BY compatibility_score DESC
+
+LIMIT 10;
+ character_name |                occupation_title                 |                                posting_title                                |       company        |    city     |  salary   | salary_currency | compatibility 
+----------------+-------------------------------------------------+-----------------------------------------------------------------------------+----------------------+-------------+-----------+-----------------+---------------
+ Prince Hamlet  | Data Entry Keyers                               | Financial Data Entry Clerk                                                  | Ridgeford Operations |             |  47000.00 | USD             |     -0.004821
+ Prince Hamlet  | Industrial Truck and Tractor Operators          | Mid-Shift Stand-Up Forklift Operator                                        | Labatt Food Service  | San Antonio |  43000.00 | USD             |     -0.007312
+ Prince Hamlet  | Heavy and Tractor-Trailer Truck Drivers         | Heavy Truck Driver                                                          | AreOnePath           | Crane       |           |                 |     -0.010258
+ Prince Hamlet  | Software Quality Assurance Analysts and Testers | Senior QA Engineer                                                          | TalentHop            |             | 160000.00 | USD             |     -0.010936
+ Prince Hamlet  | Data Warehousing Specialists                    | Data Engineer                                                               | Remote Hunter        |             | 120000.00 | USD             |     -0.011162
+ Prince Hamlet  | Database Administrators                         | Databricks AWS Database Administrator                                       | Remote Hunter        |             | 157500.00 | USD             |     -0.011315
+ Prince Hamlet  | Clinical Data Managers                          | Senior Clinical Data Manager                                                | BioSpace             | Dunkirk     | 128950.00 | USD             |     -0.011382
+ Prince Hamlet  | Data Scientists                                 | Staff Data Scientist (growth-stage startup)                                 | Remote Hunter        |             | 215000.00 | USD             |     -0.011455
+ Prince Hamlet  | Database Architects                             | F2F Oracle Database Architect|| Farmington Hills, MI OR Okemos, MI (Hybrid) | Verito Solutions     | Okemos      |           |                 |     -0.011459
+ Prince Hamlet  | Software Developers                             | Senior Software Engineer at G-G Data Consultancy                            | MeeBoss              | Los Angeles | 247500.00 | USD             |     -0.011559
+(10 rows)
+

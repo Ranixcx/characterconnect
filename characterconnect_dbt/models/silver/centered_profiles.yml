@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: int_character_work_styles_centered
+    description: >
+      Mean-centered character work-style profiles.
+      The population mean of each O*NET work style
+      is subtracted from the original character score
+      to reduce systematic baseline effects in
+      occupation compatibility calculations.
+
+    columns:
+      - name: character_code
+        description: Unique source character identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_characters')
+                field: character_code
+
+      - name: trait_name
+        description: O*NET work-style name.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_onet_traits')
+                field: trait_name
+
+      - name: original_score
+        description: Original semantic character score.
+        data_tests:
+          - not_null
+
+      - name: population_mean
+        description: Mean score across all characters for this work style.
+        data_tests:
+          - not_null
+
+      - name: character_score
+        description: >
+          Mean-centered work-style score representing
+          deviation from the fictional character population.
+        data_tests:
+          - not_null
+
+      - name: contributing_traits
+        description: Number of original personality traits contributing to the score.
+        data_tests:
+          - not_null

@@ -1,0 +1,31 @@
+name: characterconnect
+version: '1.0.0'
+config-version: 2
+
+profile: characterconnect
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  characterconnect:
+    silver:
+      +materialized: view
+      +schema: silver
+
+    gold:
+      +materialized: view
+      +schema: gold_build
+
+seeds:
+  characterconnect:
+    +schema: silver
+    +quote_columns: false

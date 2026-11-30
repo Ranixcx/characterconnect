@@ -1,0 +1,27 @@
+services:
+  airflow-worker:
+    image: characterconnect-airflow:1.0
+
+    env_file:
+      - ${CHARACTERCONNECT_ROOT}/warehouse/.env
+
+    environment:
+      POSTGRES_HOST: character_job_postgres
+      POSTGRES_PORT: "5432"
+
+    volumes:
+      - ${CHARACTERCONNECT_ROOT}:/opt/airflow/characterconnect
+      - ${CHARACTERCONNECT_ROOT}/orchestration/dags:/opt/airflow/dags/characterconnect
+
+    networks:
+      - default
+      - warehouse
+
+  airflow-dag-processor:
+    volumes:
+      - ${CHARACTERCONNECT_ROOT}/orchestration/dags:/opt/airflow/dags/characterconnect
+
+networks:
+  warehouse:
+    external: true
+    name: modeling_default

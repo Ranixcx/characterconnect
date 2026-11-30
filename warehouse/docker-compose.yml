@@ -1,0 +1,33 @@
+services:
+  postgres_dw:
+    image: postgres:18
+    container_name: character_job_postgres
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - pg_dw_data:/var/lib/postgresql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - warehouse
+
+volumes:
+  pg_dw_data:
+
+networks:
+  warehouse:
+    name: modeling_default

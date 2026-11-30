@@ -1,0 +1,109 @@
+version: 2
+
+models:
+  - name: dim_character_build
+    description: >
+      Prepares fictional character records for the
+      production character dimension.
+
+    columns:
+      - name: source_code
+        description: Original unique character identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: name
+        description: Name of the fictional character.
+        data_tests:
+          - not_null
+
+      - name: movie_title
+        description: Original fictional work or universe.
+
+  - name: dim_occupation_build
+    description: >
+      Prepares standardized O*NET occupations for
+      the production occupation dimension.
+
+    columns:
+      - name: onet_code
+        description: Unique O*NET occupation code.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: title
+        description: Standardized occupation title.
+        data_tests:
+          - not_null
+
+  - name: dim_date_build
+    description: >
+      Calendar dimension supporting temporal analysis
+      of job postings and character-job matches.
+
+    columns:
+      - name: date_key
+        description: Integer date identifier in YYYYMMDD format.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: full_date
+        description: Calendar date.
+        data_tests:
+          - unique
+          - not_null
+          
+  - name: dim_trait_build
+    description: >
+      Enriches the 21 O*NET work styles with their
+      descriptions and official higher-order categories.
+
+    columns:
+      - name: name
+        description: Unique O*NET work style name.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: description
+        description: Short explanation of the work style.
+        data_tests:
+          - not_null
+
+      - name: category
+        description: Official O*NET work style category.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - Conscientious and Rule Oriented
+                  - Emotionally Resilient
+                  - Interpersonally Oriented
+                  - Proactive and Growth Oriented
+  - name: dim_posting_build
+    description: >
+      Gold preparation model containing one representative
+      job posting per mapped O*NET occupation.
+
+    columns:
+      - name: source_posting_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: title
+        data_tests:
+          - not_null
+
+      - name: onet_code
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_occupations')
+                field: onet_code

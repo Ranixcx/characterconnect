@@ -1,0 +1,9 @@
+.venv
+.git
+data
+**/__pycache__
+**/target
+**/logs
+**/dbt_packages
+**/.env
+**/profiles.yml

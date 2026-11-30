@@ -1,0 +1,25 @@
+mapping_id,title_pattern,onet_code,priority
+1,\mdata engineer\M,15-1243.01,100
+2,\mdata warehouse engineer\M,15-1243.01,100
+3,\mdata warehousing specialist\M,15-1243.01,100
+4,\metl developer\M,15-1243.01,90
+5,\mdata scientist\M,15-2051.00,100
+6,\msoftware engineer\M,15-1252.00,90
+7,\msoftware developer\M,15-1252.00,90
+8,\mpython developer\M,15-1252.00,90
+9,\mjava developer\M,15-1252.00,90
+10,\mbackend developer\M,15-1252.00,90
+11,\mfrontend developer\M,15-1252.00,90
+12,\mfull.stack developer\M,15-1252.00,90
+13,\mdatabase administrator\M,15-1242.00,100
+14,\mdatabase architect\M,15-1243.00,100
+15,\msoftware quality assurance\M,15-1253.00,110
+16,\msoftware tester\M,15-1253.00,100
+17,\mqa engineer\M,15-1253.00,90
+18,\mclinical data manager\M,15-2051.02,110
+19,\mdata entry clerk\M,43-9021.00,100
+20,\mheavy truck driver\M,53-3032.00,110
+21,\mcdl truck driver\M,53-3032.00,110
+22,\mtractor.trailer driver\M,53-3032.00,110
+23,\mlight truck driver\M,53-3033.00,110
+24,\mforklift operator\M,53-7051.00,100

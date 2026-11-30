@@ -1,0 +1,13 @@
+characterconnect:
+  target: dev
+
+  outputs:
+    dev:
+      type: postgres
+      host: character_job_postgres
+      port: 5432
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: production
+      threads: 4

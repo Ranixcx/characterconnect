@@ -221,3 +221,43 @@ __marimo__/
 # generated or raw data, not committed
  clean/
  data/raw/
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Credentials
+.env
+.env.*
+!.env.example
+profiles.yml
+
+# dbt generated files
+target/
+dbt_packages/
+logs/
+
+# Streamlit credentials
+.streamlit/secrets.toml
+
+data/raw/
+
+# Project 2 - original experimental scripts
+scripts/raphael_job_ingestion.py
+scripts/generate_scores.py
+scripts/SWPCQ_aggregate.py
+
+# Local configuration
+characterconnect_dbt/.user.yml
+.streamlit/secrets.toml
+
+# Local datasets and model weights
+data/raw/
+*.bin
+*.zip
+
+# Generated Python files
+__pycache__/
+*.pyc
+orchestration/docker-compose.override.yml

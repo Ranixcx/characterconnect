@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: fact_character_job_match_build
+    description: >
+      Trait-level character and occupation compatibility
+      calculated for representative LinkedIn job postings.
+      The grain is one character, one representative
+      posting, one occupation and one O*NET work style.
+
+    columns:
+      - name: character_code
+        description: Original SWCPQ character identifier.
+
+      - name: source_posting_id
+        description: Unique identifier of the representative job posting.
+
+      - name: onet_code
+        description: Standardized O*NET occupation identifier.
+
+      - name: trait_name
+        description: O*NET occupational work style.
+
+      - name: character_score
+        description: >
+          Derived character work-style score calculated
+          using the directional Word2Vec similarity matrix.
+
+      - name: job_score
+        description: >
+          Original signed O*NET Work Styles Impact score.
+
+      - name: match_score
+        description: >
+          Normalized trait-level contribution to overall
+          character and occupation compatibility.
+          Sum across the 21 work styles to obtain
+          the overall compatibility score.

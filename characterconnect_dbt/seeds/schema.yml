@@ -1,0 +1,44 @@
+version: 2
+
+seeds:
+  - name: onet_trait_categories
+    description: >
+      Reference mapping of O*NET work styles
+      to personality trait categories.
+
+    columns:
+      - name: trait_name
+        data_tests:
+          - unique
+          - not_null
+
+      - name: category
+        data_tests:
+          - not_null
+
+  - name: occupation_title_mapping
+    description: >
+      Manually defined job title patterns associated
+      with standardized O*NET occupation codes.
+
+    columns:
+      - name: mapping_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: title_pattern
+        data_tests:
+          - not_null
+
+      - name: onet_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_occupations')
+                field: onet_code
+
+      - name: priority
+        data_tests:
+          - not_null

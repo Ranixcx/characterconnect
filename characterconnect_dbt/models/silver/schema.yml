@@ -1,0 +1,192 @@
+version: 2
+
+models:
+  - name: stg_characters
+    description: Cleaned fictional character information.
+    columns:
+      - name: character_code
+        data_tests:
+          - unique
+          - not_null
+      - name: name
+        data_tests:
+          - not_null
+
+  - name: stg_occupations
+    description: Standardized O*NET occupation information.
+    columns:
+      - name: onet_code
+        data_tests:
+          - unique
+          - not_null
+      - name: title
+        data_tests:
+          - not_null
+
+  - name: stg_traits
+    description: Bipolar personality traits from the character dataset.
+    columns:
+      - name: trait_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_onet_traits
+    description: Standardized O*NET work styles.
+    columns:
+      - name: trait_name
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_character_scores
+    description: Character personality scores normalized between zero and one.
+    columns:
+      - name: character_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_characters')
+                field: character_code
+
+      - name: trait_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_traits')
+                field: trait_id
+
+      - name: normalized_score
+        data_tests:
+          - not_null
+
+  - name: stg_occupation_scores
+    description: O*NET work style impact scores for each occupation.
+    columns:
+      - name: onet_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_occupations')
+                field: onet_code
+
+      - name: trait_name
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_onet_traits')
+                field: trait_name
+
+      - name: job_score
+        data_tests:
+          - not_null
+
+  - name: stg_similarity
+    description: >
+      Semantic similarity between fictional character
+      personality traits and O*NET work styles.
+      Random placeholder similarities are excluded.
+
+  - name: stg_job_postings
+    description: >
+      Standardized job postings extracted from raw API
+      JSON records stored in the Bronze layer.
+
+    columns:
+      - name: source_posting_id
+        description: Unique source-prefixed job posting identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: source_name
+        description: Job posting data provider.
+        data_tests:
+          - not_null
+
+      - name: title
+        description: Original advertised job title.
+        data_tests:
+          - not_null
+
+      - name: company
+        description: Organization advertising the position.
+
+      - name: salary
+        description: Advertised numeric salary when available.
+
+      - name: salary_currency
+        description: Currency reported by the API.
+
+      - name: city
+        description: Advertised job location.
+
+      - name: ingested_at
+        description: Timestamp of the latest changed Bronze record.
+        data_tests:
+          - not_null
+
+  - name: int_posting_occupation
+    description: >
+      Associates advertised job titles with standardized
+      O*NET occupations using exact matching and
+      prioritized regular expression rules.
+      Unmapped postings are retained for review.
+
+    columns:
+      - name: source_posting_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: onet_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_occupations')
+                field: onet_code
+
+      - name: mapping_method
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - exact
+                  - rule_based
+                  - unmapped
+
+  - name: int_representative_posting
+    description: >
+      Selects one representative job posting per mapped
+      O*NET occupation based on information completeness,
+      ingestion timestamp and deterministic tie-breaking.
+
+    columns:
+      - name: onet_code
+        description: Unique occupation represented by the posting.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_occupations')
+                field: onet_code
+
+      - name: source_posting_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: completeness_score
+        description: Number of available information groups.
+        data_tests:
+          - not_null
+
+      - name: posting_rank
+        data_tests:
+          - not_null
